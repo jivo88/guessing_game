@@ -24,15 +24,23 @@ fi
 echo "Guess the secret number between 1 and 1000:"
 read GUESS
 
-while [[ $GUESS -ne $SECRET_NUMBER ]]
+while true
 do
-  ((NUMBER_OF_GUESSES++))
-
-  if [[ $GUESS -gt $SECRET_NUMBER ]]
+  if [[ ! $GUESS =~ ^[0-9]+$ ]]
   then
-    echo "It's lower than that, guess again:"
+    echo "That is not an integer, guess again:"
   else
-    echo "It's higher than that, guess again:"
+    ((NUMBER_OF_GUESSES++))
+
+    if [[ $GUESS -eq $SECRET_NUMBER ]]
+    then
+      break
+    elif [[ $GUESS -gt $SECRET_NUMBER ]]
+    then
+      echo "It's lower than that, guess again:"
+    else
+      echo "It's higher than that, guess again:"
+    fi
   fi
 
   read GUESS
