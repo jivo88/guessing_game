@@ -13,12 +13,11 @@ USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME'" | xargs)
 if [[ -z $USER_ID ]]
 then
   echo "Welcome, $USERNAME! It looks like this is your first time here."
-  $PSQL "INSERT INTO users(username) VALUES('$USERNAME')"
+  $PSQL "INSERT INTO users(username) VALUES('$USERNAME')" > /dev/null
   USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME'" | xargs)
 else
   GAMES_PLAYED=$($PSQL "SELECT COUNT(*) FROM games WHERE user_id=$USER_ID" | xargs)
   BEST_GAME=$($PSQL "SELECT COALESCE(MIN(guesses), 0) FROM games WHERE user_id=$USER_ID" | xargs)
-
   echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 fi
 
@@ -32,7 +31,6 @@ do
     echo "That is not an integer, guess again:"
   else
     ((NUMBER_OF_GUESSES++))
-
     if [[ $GUESS -eq $SECRET_NUMBER ]]
     then
       break
@@ -43,10 +41,9 @@ do
       echo "It's higher than that, guess again:"
     fi
   fi
-
   read GUESS
 done
 
-$PSQL "INSERT INTO games(user_id, guesses) VALUES($USER_ID, $NUMBER_OF_GUESSES)"
+$PSQL "INSERT INTO games(user_id, guesses) VALUES($USER_ID, $NUMBER_OF_GUESSES)" > /dev/null
 
 echo "You guessed it in $NUMBER_OF_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
