@@ -16,9 +16,11 @@ then
   $PSQL "INSERT INTO users(username) VALUES('$USERNAME')"
   USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME'" | xargs)
 else
+  DB_USERNAME=$($PSQL "SELECT username FROM users WHERE user_id=$USER_ID" | xargs)
   GAMES_PLAYED=$($PSQL "SELECT COUNT(*) FROM games WHERE user_id=$USER_ID" | xargs)
-  BEST_GAME=$($PSQL "SELECT COALESCE(MIN(guesses), 0) FROM games WHERE user_id=$USER_ID" | xargs)
-  echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
+  BEST_GAME=$($PSQL "SELECT MIN(guesses) FROM games WHERE user_id=$USER_ID" | xargs)
+
+  echo "Welcome back, $DB_USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 fi
 
 echo "Guess the secret number between 1 and 1000:"
@@ -42,7 +44,6 @@ do
       echo "It's higher than that, guess again:"
     fi
   fi
-
   read GUESS
 done
 
